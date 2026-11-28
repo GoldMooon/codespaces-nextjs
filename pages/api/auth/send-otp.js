@@ -4,6 +4,11 @@ import { generateOtpCode, hashOtpCode, hashPhoneNumber, otpExpiryDate } from '..
 
 const PHONE_REGEX = /^01[0-9]-?\d{3,4}-?\d{4}$/
 
+// 발송 한도 — 코드를 새로 받을 때마다 verify-otp의 시도 횟수(5회)가 초기화되므로, 발송 자체를
+// 제한하지 않으면 6자리 코드를 사실상 무제한 시도할 수 있고 SMS 건당 비용도 계속 발생한다.
+const OTP_SEND_LIMIT_10MIN = 3
+const OTP_SEND_LIMIT_24H = 10
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' })
@@ -35,6 +40,19 @@ export default async function handler(req, res) {
 
     if (existing) {
       return res.status(400).json({ error: '이미 다른 계정에서 사용된 휴대폰 번호입니다.' })
+    }
+
+    const now = Date.now()
+    const countSince = async (ms) => {
+      const { count } = await supabase
+        .from('otp_verifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .gte('created_at', new Date(now - ms).toISOString())
+      return count || 0
+    }
+    if ((await countSince(10 * 60 * 1000)) >= OTP_SEND_LIMIT_10MIN || (await countSince(24 * 60 * 60 * 1000)) >= OTP_SEND_LIMIT_24H) {
+      return res.status(429).json({ error: '인증번호 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.' })
     }
 
     const code = generateOtpCode()

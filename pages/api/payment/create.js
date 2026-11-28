@@ -20,12 +20,15 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Invalid token' })
     }
 
-    const { priceId, productType } = req.body
-    // priceId는 Polar 제품 ID(UUID)로 사용
-    const productId = priceId
+    // 이 엔드포인트는 월간 구독 결제 전용이다. 상품 ID와 productType은 클라이언트 값을 믿지 않고
+    // 서버 환경변수로 고정한다. (예전에는 클라이언트가 보낸 priceId를 그대로 써서, 더 싼 다른
+    // Polar 상품으로 결제하고도 구독 웹훅이 is_premium을 켜 주는 우회가 가능했다.)
+    const productId = process.env.POLAR_MONTHLY_PRODUCT_ID || process.env.NEXT_PUBLIC_POLAR_MONTHLY_PRODUCT_ID
+    const productType = 'subscription'
 
     if (!productId) {
-      return res.status(400).json({ error: 'Product ID is required' })
+      console.error('Missing POLAR_MONTHLY_PRODUCT_ID / NEXT_PUBLIC_POLAR_MONTHLY_PRODUCT_ID')
+      return res.status(500).json({ error: '결제 상품 설정이 누락되었습니다.' })
     }
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
@@ -37,7 +40,7 @@ export default async function handler(req, res) {
       customerEmail: user.email,
       metadata: {
         userId: user.id,
-        productType: productType || '',
+        productType,
       },
     })
 

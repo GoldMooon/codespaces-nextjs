@@ -69,6 +69,9 @@ export default async function handler(req, res) {
       throw updateError
     }
 
+    // 인증이 끝난 OTP 행에는 평문 전화번호가 남아 있으므로 즉시 삭제한다(profiles에는 해시만 보관)
+    await supabase.from('otp_verifications').delete().eq('user_id', user.id)
+
     return res.status(200).json({ success: true })
   } catch (error) {
     console.error('verify-otp error:', error)

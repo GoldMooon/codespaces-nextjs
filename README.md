@@ -1,13 +1,6 @@
-# GitHub Codespaces ♥️ Next.js
+# MyTale — AI 동화책
 
-Welcome to your shiny new Codespace running Next.js! We've got everything fired up and running for you to explore Next.js.
+아이 이름·주제(선택: 사진)로 24~50쪽 동화책을 만들고, 웹에서 읽고, PDF로 받고, 실물 책으로 주문하는 서비스.
+스택: Next.js(pages) · Supabase · OpenAI · Polar(결제) · SweetBook(인쇄) · Solapi(SMS) · Vercel.
 
-You've got a blank canvas to work on from a git perspective as well. There's a single initial commit with the what you're seeing right now - where you go from here is up to you!
-
-Everything you do here is contained within this one codespace. There is no repository on GitHub yet. If and when you’re ready you can click "Publish Branch" and we’ll create your repository and push up your project. If you were just exploring then and have no further need for this code then you can simply delete your codespace and it's gone forever.
-
-To run this application:
-
-```
-npm run dev
-```
+문서는 `docs/INDEX.md`에서 시작한다. 실행: `npm install && npm run dev`, 테스트: `npm run test:book`. 환경변수: `docs/architecture/env-and-deploy.md`.

@@ -1,0 +1,13 @@
+# 환경변수 · 배포
+배포: Vercel (main 푸시 = 프로덕션 자동 배포). 함수 maxDuration 300초(백그라운드 `waitUntil` 포함).
+## 환경변수 (이름만; 값은 Vercel/로컬 .env에서 관리)
+- Supabase: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+- OpenAI: OPENAI_API_KEY, OPENAI_TEXT_MODEL, OPENAI_TEXT_MAX_COMPLETION_TOKENS, OPENAI_IMAGE_MODEL, OPENAI_IMAGE_QUALITY, OPENAI_TTS_MODEL, OPENAI_TTS_VOICE
+- Polar: POLAR_ACCESS_TOKEN, POLAR_SERVER(sandbox/live), POLAR_WEBHOOK_SECRET, POLAR_MONTHLY_PRODUCT_ID(또는 NEXT_PUBLIC_POLAR_MONTHLY_PRODUCT_ID), POLAR_BOOK_ORDER_TIER_{24_30,31_40,41_50}_PRODUCT_ID, POLAR_PHYSICAL_BOOK_TIER_{…}_PRODUCT_ID
+- SweetBook: SWEETBOOK_API_KEY, SWEETBOOK_SERVER, SWEETBOOK_WEBHOOK_SECRET
+- Solapi: SOLAPI_API_KEY, SOLAPI_API_SECRET, SOLAPI_SENDER_NUMBER
+- 기타: NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_GA_MEASUREMENT_ID, ADMIN_EMAILS
+## 웹훅 엔드포인트
+/api/payment/webhook(Polar), /api/sweetbook/webhook, /api/openai/webhook.
+## Live 전환 체크리스트 (둘이 동시에)
+Polar Live 상품·시크릿 / SweetBook Live 키(재발급)·웹훅 시크릿 문의 답변 / 약관·환불·사업자정보 게시 / DB 잠금 마이그레이션 적용 / 버킷 비공개화.
