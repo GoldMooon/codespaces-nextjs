@@ -202,28 +202,20 @@ ALTER TABLE pending_book_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE otp_verifications ENABLE ROW LEVEL SECURITY;
 -- otp_verifications: 순수 서버 내부 테이블 — service role로만 접근, 사용자용 정책 없음(기본 거부)
 
--- profiles: 본인만 접근
+-- profiles / books: 브라우저(anon·authenticated)는 SELECT만 가능. 모든 쓰기는 서버(service role)가
+-- 처리한다. 예전에는 profiles에 컬럼 제한 없는 UPDATE 정책이 있어 로그인 사용자가 스스로
+-- is_premium/free_trial_used_at/phone_verified를 바꿀 수 있었다(2026-11-28 점검에서 발견).
+-- 근거와 롤백: db/migrations/2026-11-28_lock_client_writes.sql
+REVOKE INSERT, UPDATE, DELETE ON public.profiles FROM anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.books FROM anon, authenticated;
+
+-- profiles: 본인만 조회
 DROP POLICY IF EXISTS "Users can view own profile" ON profiles;
 CREATE POLICY "Users can view own profile" ON profiles FOR SELECT USING (auth.uid() = id);
 
-DROP POLICY IF EXISTS "Users can update own profile" ON profiles;
-CREATE POLICY "Users can update own profile" ON profiles FOR UPDATE USING (auth.uid() = id);
-
-DROP POLICY IF EXISTS "Users can insert own profile" ON profiles;
-CREATE POLICY "Users can insert own profile" ON profiles FOR INSERT WITH CHECK (auth.uid() = id);
-
--- books: 본인만 접근
+-- books: 본인만 조회
 DROP POLICY IF EXISTS "Users can view own books" ON books;
 CREATE POLICY "Users can view own books" ON books FOR SELECT USING (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can insert own books" ON books;
-CREATE POLICY "Users can insert own books" ON books FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can update own books" ON books;
-CREATE POLICY "Users can update own books" ON books FOR UPDATE USING (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can delete own books" ON books;
-CREATE POLICY "Users can delete own books" ON books FOR DELETE USING (auth.uid() = user_id);
 
 -- payments: 본인만 접근
 DROP POLICY IF EXISTS "Users can view own payments" ON payments;

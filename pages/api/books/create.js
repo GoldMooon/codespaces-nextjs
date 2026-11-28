@@ -169,7 +169,7 @@ export default async function handler(req, res) {
       productId,
       successUrl: `${appUrl}/payment/book-success?checkout_id={CHECKOUT_ID}&orderId=${order.id}`,
       customerEmail: user.email,
-      amount: sameDayDiscount ? amount : undefined,
+      adHocPrice: sameDayDiscount ? { amount, currency: 'krw' } : undefined,
       metadata: {
         userId: user.id,
         productType: 'book_order',

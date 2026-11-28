@@ -79,7 +79,7 @@ export default function PricingPage() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`
         },
-        body: JSON.stringify({ priceId, productType })
+        body: JSON.stringify({})
       })
 
       const data = await response.json()

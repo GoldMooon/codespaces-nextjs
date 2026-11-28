@@ -98,6 +98,14 @@ export default async function handler(req, res) {
       case 'subscription.uncanceled': {
         if (!userId) break
 
+        // 월간 구독 상품이 아닌 구독 이벤트(다른 상품·테스트 상품)는 프리미엄을 켜지 않는다
+        const monthlyId = process.env.POLAR_MONTHLY_PRODUCT_ID || process.env.NEXT_PUBLIC_POLAR_MONTHLY_PRODUCT_ID
+        const eventProductId = data.product_id || data.product?.id
+        if (monthlyId && eventProductId && eventProductId !== monthlyId) {
+          console.warn('Ignoring subscription event for non-monthly product', eventProductId)
+          break
+        }
+
         await supabase
           .from('profiles')
           .update({
